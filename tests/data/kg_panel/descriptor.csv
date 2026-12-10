@@ -1,0 +1,3 @@
+COHORT,ANCESTRY,PHENOTYPE,SCORE_FILEPATH
+synthetic,EUR,LDL,EUR.LDL.weights.txt
+synthetic,AFR,LDL,AFR.LDL.weights.txt

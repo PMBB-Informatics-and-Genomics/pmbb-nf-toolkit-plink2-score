@@ -1,0 +1,30 @@
+{
+    "core: SAIGE example genotypes, per-chromosome pgen, score IDs remapped by position": {
+        "content": [
+            "AFR.bin_PHENO1.saige_extdata.Apply_PGS_Input.txt:md5,4d734f8227fcc541fabf72749c072cb7",
+            "EUR.quant_PHENO2.saige_extdata.Apply_PGS_Input.txt:md5,1c4ebcd2bc14d9e307edf98b585b4151",
+            "saige_extdata.combined_score_file_for_plink.txt:md5,9dcf513d95dbdaf68b493e36834588c3",
+            "saige_extdata.fam_format_sample_list.txt:md5,7fc1a7b76e81206af24a4445ee4abbe9",
+            "saige_extdata.all_computed_PGS_scores.txt:md5,3f490b55462371cb60934cb49a5f7c27",
+            "saige_extdata.all_computed_PGS_scores.variant_list.txt:md5,0223ca5a2025a91c234d1886f902333b"
+        ],
+        "meta": {
+            "nf-test": "0.9.2",
+            "nextflow": "24.04.3"
+        },
+        "timestamp": "2026-12-09T16:07:21.898167938"
+    },
+    "core: 1000G GRCh38 fixture, whole-genome pgen scored per chromosome, IDs kept": {
+        "content": [
+            "kg_panel.combined_score_file_for_plink.txt:md5,a5abe1db04e119e11f8be1c1bd8d193b",
+            "kg_panel.fam_format_sample_list.txt:md5,4cdbf3bce392036431c60d54a2b4ea33",
+            "kg_panel.all_computed_PGS_scores.txt:md5,956359882c8307513b56067127e23860",
+            "kg_panel.all_computed_PGS_scores.variant_list.txt:md5,fca3b2fecb4b0cd372153f203068130a"
+        ],
+        "meta": {
+            "nf-test": "0.9.2",
+            "nextflow": "24.04.3"
+        },
+        "timestamp": "2026-12-09T16:08:02.228631073"
+    }
+}

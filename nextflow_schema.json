@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-plink2-score/main/nextflow_schema.json",
+  "title": "pmbb-nf-toolkit-plink2-score parameters",
+  "description": "Applies polygenic score weights to genotyped populations with plink2 --score.",
+  "type": "object",
+  "$defs": {
+    "score_options": {
+      "title": "Scores",
+      "type": "object",
+      "description": "The weights files to apply and how to read them.",
+      "required": [
+        "input_descriptor_table_filename"
+      ],
+      "properties": {
+        "input_descriptor_table_filename": {
+          "type": "string",
+          "description": "CSV with one row per weights file: cohort, ancestry, phenotype and weights file path (columns named by `input_descriptor_table_colnames`). A relative weights path is read relative to the CSV's folder; `${launchDir}` is replaced by the launch directory. Output score columns are named `<ancestry>.<phenotype>.SCORE_SUM` / `_AVG`."
+        },
+        "input_descriptor_table_colnames": {
+          "type": "object",
+          "description": "Column names of the descriptor CSV. Keys: `cohort_colname`, `ancestry_colname`, `phenotype_colname`, `pgs_weights_full_filpath_colname`.",
+          "default": {
+            "cohort_colname": "COHORT",
+            "ancestry_colname": "ANCESTRY",
+            "phenotype_colname": "PHENOTYPE",
+            "pgs_weights_full_filpath_colname": "SCORE_FILEPATH"
+          }
+        },
+        "score_file_colnames": {
+          "type": "object",
+          "description": "Column names of the weights files (all files share them). Keys: `chr_colname`, `pos_colname`, `a1_colname` (effect allele), `a2_colname` (other allele), `variant_id_colname`, `pgs_colname` (weight). Defaults follow the PGS Catalog scoring file format.",
+          "default": {
+            "chr_colname": "chr_name",
+            "pos_colname": "chr_position",
+            "a1_colname": "effect_allele",
+            "a2_colname": "other_allele",
+            "variant_id_colname": "rsID",
+            "pgs_colname": "effect_weight"
+          }
+        },
+        "score_variant_id_format": {
+          "type": "string",
+          "default": "RSID",
+          "description": "Variant ID format of the weights files, in plink2 `--set-all-var-ids` notation: `RSID`, `@:#:$r:$a` (1:100:G:A), `chr@:#:$r:$a`, `@:#`, `chr@:#`. When it differs from a population's `variant_id_format`, variants are matched by chromosome, position and alleles (either order) and take the population's IDs."
+        }
+      }
+    },
+    "genotype_options": {
+      "title": "Genotypes",
+      "type": "object",
+      "description": "The populations to score. All must be on the same genome build as the weights.",
+      "required": [
+        "validation_populations",
+        "chromosome_list"
+      ],
+      "properties": {
+        "validation_populations": {
+          "type": "object",
+          "description": "Map of population name to its settings: `plink_prefix`, `plink_suffix`, `plink_file_flag`, `is_chr_separated`, `population_subset_file`, `population_subset_file_id_col`, `population_subset_file_delim`, `variant_id_format`. See the README.",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "plink_prefix",
+              "plink_file_flag",
+              "population_subset_file",
+              "population_subset_file_id_col",
+              "variant_id_format"
+            ],
+            "properties": {
+              "plink_prefix": {
+                "type": "string",
+                "description": "Path (or URL) before the chromosome in the fileset name, e.g. `/data/cohort.chr` for `/data/cohort.chr22.pgen`. With `is_chr_separated: false`, the whole fileset prefix."
+              },
+              "plink_suffix": {
+                "type": "string",
+                "description": "Text after the chromosome in the fileset name, before the extension. Default empty."
+              },
+              "plink_file_flag": {
+                "type": "string",
+                "enum": [
+                  "--pfile",
+                  "--bfile",
+                  "pfile",
+                  "bfile"
+                ],
+                "description": "`--pfile` (PLINK 2 .pgen/.pvar/.psam) or `--bfile` (PLINK 1 .bed/.bim/.fam)."
+              },
+              "is_chr_separated": {
+                "type": "boolean",
+                "description": "true (default): one fileset per chromosome. false: one whole-genome fileset, scored one chromosome at a time with `--chr`."
+              },
+              "population_subset_file": {
+                "type": "string",
+                "description": "File with the sample IDs to score (path or URL)."
+              },
+              "population_subset_file_id_col": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "description": "ID column of the subset file: a column name, or a 0-based column number when the file has no header."
+              },
+              "population_subset_file_delim": {
+                "type": "string",
+                "description": "Delimiter of the subset file: `\\t` (default), `\\s+` (whitespace) or `,`."
+              },
+              "variant_id_format": {
+                "type": "string",
+                "description": "Variant ID format of the population's .pvar/.bim, in the same notation as `score_variant_id_format`."
+              }
+            }
+          }
+        },
+        "chromosome_list": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "description": "Chromosomes to score, e.g. `[1, 2, ..., 22]`. Scores are summed over them."
+        }
+      }
+    },
+    "plink2_options": {
+      "title": "plink2 --score",
+      "type": "object",
+      "description": "Options passed to plink2 --score.",
+      "properties": {
+        "dosage_transformation": {
+          "type": "string",
+          "default": "",
+          "enum": [
+            "",
+            "center",
+            "variance-standardize",
+            "dominant",
+            "recessive"
+          ],
+          "description": "Dosage modifier. Empty = plain allele dosages; `variance-standardize`, `dominant` and `recessive` can't be used with chrX."
+        },
+        "xchr_model": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "default": 2,
+          "enum": [
+            0,
+            1,
+            2,
+            "0",
+            "1",
+            "2"
+          ],
+          "description": "chrX dosage coding (`--xchr-model`): 0 skip chrX, 1 males 0..1 and females 0..2, 2 both 0..2 (plink2 default)."
+        },
+        "read_freq": {
+          "type": "string",
+          "description": "Allele frequency file for `--read-freq` (.afreq, .acount, .gcount, .freq, .frq, .frq.count, .frqx). Unset (or `auto`) = estimated from the scored samples."
+        },
+        "no_mean_imputation": {
+          "type": "string",
+          "default": "",
+          "enum": [
+            "",
+            "no-mean-imputation"
+          ],
+          "description": "`no-mean-imputation` drops missing genotypes instead of imputing them from allele frequencies."
+        },
+        "independent_se": {
+          "type": "string",
+          "default": "",
+          "enum": [
+            "",
+            "se"
+          ],
+          "description": "`se` treats the weights as independent standard errors and reports standard errors of the sums (Gaussian approximation)."
+        }
+      }
+    },
+    "output_options": {
+      "title": "Output",
+      "type": "object",
+      "description": "Where results go.",
+      "properties": {
+        "outdir": {
+          "type": "string",
+          "format": "directory-path",
+          "default": "results",
+          "description": "Output directory."
+        },
+        "publish_dir_mode": {
+          "type": "string",
+          "default": "copy",
+          "enum": [
+            "symlink",
+            "rellink",
+            "link",
+            "copy",
+            "copyNoFollow",
+            "move"
+          ],
+          "description": "How outputs are written to `outdir` (Nextflow publishDir mode)."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "#/$defs/score_options"
+    },
+    {
+      "$ref": "#/$defs/genotype_options"
+    },
+    {
+      "$ref": "#/$defs/plink2_options"
+    },
+    {
+      "$ref": "#/$defs/output_options"
+    }
+  ]
+}
