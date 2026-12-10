@@ -143,6 +143,13 @@ The genotypes and sample lists are release assets of `pmbb-nf-toolkit-test-data`
 
 ## Upgrading
 
+From the legacy `pmbb-nf-toolkit-plink2-score` (versions before v1.0.0, now archived as `pmbb-nf-toolkit-plink2-score-legacy`):
+
+- This repository replaced the legacy one under the same name at v1.0.0. Nextflow keeps the old history in its cache, so run `nextflow drop PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-plink2-score` once before `nextflow run ... -r v1.0.0`.
+- If you ran `nextflow pull` before dropping, the pull fails and leaves merge conflicts in Nextflow's copy; after that every command, `nextflow drop` included, stops with "Project config file is malformed". Delete the copy and run again: `rm -rf ~/.nextflow/assets/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-plink2-score` (or under `$NXF_HOME/assets/` if you set it).
+- Pin a release with `-r vX.Y.Z`. The legacy tags remain in `pmbb-nf-toolkit-plink2-score-legacy`.
+- `pennbiobank/plink2-score:latest` now points at this pipeline's image. Legacy runs that pulled `:latest` should pin `pennbiobank/plink2-score:2025-05-01` instead.
+
 From the workbench `Plink2_Score/plink2_score.nf`:
 
 - Run `nextflow run <repo>`; there is no `plink2_score.config` in the launch directory. Put the old params in a params file (`-params-file params.yaml`) or a config passed with `-c`. Results go to `--outdir` (default `results`), not the launch directory.
