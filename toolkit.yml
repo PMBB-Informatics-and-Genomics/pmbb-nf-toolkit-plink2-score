@@ -1,0 +1,8 @@
+display_name: PLINK2 Score
+category: prs   # phenotyping | association | meta-analysis | prs | annotation | heritability | post-gwas
+description: Applies polygenic score weights to genotyped populations with PLINK 2 --score.
+image: pennbiobank/plink2-score
+platforms_tested: [local-docker]
+io_standard: v0
+doi: null
+zenodo_concept_id: null

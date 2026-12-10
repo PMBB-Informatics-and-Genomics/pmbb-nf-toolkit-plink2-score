@@ -1,0 +1,16 @@
+# PLINK 2 and the Python packages bin/ uses. Pins are what resolved in the first build
+# (2026-12-09); numpy is held at 2.4.6 because 2.5 needs Python 3.12 and CI pytest runs 3.11.
+# Keep in sync with requirements.txt (pytest in CI) and docker/smoke.sh.
+name: base
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12.16
+  - plink2=2.0.0b1.post4
+  - pandas=3.1.2
+  - numpy=2.4.6
+  - scipy=1.18.1
+  - matplotlib=3.11.2
+  - seaborn=0.13.2
+  - procps-ng=4.0.6   # `ps`, for Nextflow task metrics

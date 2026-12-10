@@ -1,0 +1,15 @@
+[
+  {"path": "manifest.json", "format": "json", "columns": null, "when": "every successful run (I/O standard v0 run manifest)"},
+  {"path": "apply_pgs_input/<val_pop>/<ancestry>.<pheno>.<val_pop>.Apply_PGS_Input.txt", "format": "tsv", "columns": ["ID", "ALLELE", "<ancestry>.<pheno>.SCORE"], "when": "always (one per weights file and validation population; IDs are the population's)"},
+  {"path": "combined_score_files/<val_pop>.combined_score_file_for_plink.txt", "format": "tsv", "columns": ["ID", "ALLELE", "<ancestry>.<pheno>.SCORE ..."], "when": "always (plink2 --score input, one weight column per score)"},
+  {"path": "sample_lists/<val_pop>.fam_format_sample_list.txt", "format": "other", "columns": null, "when": "always (plink2 --keep file: FID IID, or IID, no header)"},
+  {"path": "plink_score_output/chromosome_separated_outputs/<val_pop>.Apply_PGS_Output.chr<chr>.sscore", "format": "tsv", "columns": ["#FID", "IID", "ALLELE_CT", "NAMED_ALLELE_DOSAGE_SUM", "<ancestry>.<pheno>.SCORE_SUM ..."], "when": "always (raw plink2 output per chromosome; ID columns follow the .psam/.fam)"},
+  {"path": "plink_score_output/chromosome_separated_outputs/<val_pop>.Apply_PGS_Output.chr<chr>.sscore.vars", "format": "other", "columns": null, "when": "always (variants used on that chromosome, one ID per line)"},
+  {"path": "plink_score_output/chromosome_separated_outputs/<val_pop>.Apply_PGS_Output.chr<chr>.log", "format": "other", "columns": null, "when": "always (plink2 log)"},
+  {"path": "plink_score_output/concatenated_outputs/<val_pop>.all_computed_PGS_scores.txt", "format": "tsv", "columns": ["#FID", "IID", "ALLELE_CT", "NAMED_ALLELE_DOSAGE_SUM", "<ancestry>.<pheno>.SCORE_AVG", "<ancestry>.<pheno>.SCORE_SUM", "..."], "when": "always (summed over chromosome_list; AVG = SUM / ALLELE_CT; score columns sorted by name)"},
+  {"path": "plink_score_output/concatenated_outputs/<val_pop>.all_computed_PGS_scores.variant_list.txt", "format": "tsv", "columns": ["Variant_ID"], "when": "always (variants used, sorted)"},
+  {"path": "Plots/<val_pop>.all_computed_PGS_scores.boxplots.<pheno>.png", "format": "png", "columns": null, "when": "always (z-scored score sums per ancestry)"},
+  {"path": "Plots/<val_pop>.all_computed_PGS_scores.densityplots.<pheno>.png", "format": "png", "columns": null, "when": "always (z-scored score sums per ancestry)"},
+  {"path": "pipeline_report.html", "format": "html", "columns": null, "when": "always (Nextflow report)"},
+  {"path": "pipeline_timeline.html", "format": "html", "columns": null, "when": "always (Nextflow timeline)"}
+]

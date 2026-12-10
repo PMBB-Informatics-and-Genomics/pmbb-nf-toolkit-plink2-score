@@ -1,0 +1,32 @@
+{
+  "title": "pmbb-nf-toolkit-plink2-score",
+  "description": "Nextflow pipeline that applies polygenic score weights (PGS Catalog, PRS-CSx or any weights file) to one or more genotyped populations with PLINK 2 --score: it matches score variants to the genotype variant IDs by position and alleles, scores each chromosome and sums the chromosomes into one score table per population, with summary plots. Part of the PMBB nf-toolkit.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Rodriguez, Zachary",
+      "affiliation": "University of Pennsylvania",
+      "orcid": "0000-0002-4591-803X"
+    },
+    {
+      "name": "Penn Medicine BioBank"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "nextflow",
+    "PLINK 2",
+    "polygenic score",
+    "PGS",
+    "polygenic risk score",
+    "genomics",
+    "PMBB"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-plink2-score",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

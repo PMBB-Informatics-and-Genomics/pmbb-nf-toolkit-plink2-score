@@ -1,0 +1,67 @@
+// PLINK2 Score pipeline tests. Genotypes and sample lists are release assets of
+// pmbb-nf-toolkit-test-data (read by URL); the synthetic weights are in tests/data.
+// Tests tagged "core" run on every PR; untagged ones are the extended tier.
+nextflow_pipeline {
+    name "plink2-score end to end"
+    script "../main.nf"
+
+    test("core: SAIGE example genotypes, per-chromosome pgen, score IDs remapped by position") {
+        tag "core"
+        config "../conf/test.config"
+        when { params { outdir = "$outputDir" } }
+        then {
+            assert workflow.success
+            def pop = 'saige_extdata'
+            def m = new groovy.json.JsonSlurper().parse(file("$outputDir/manifest.json"))
+            assert m.io_standard == 'v0'
+            assert m.outputs*.path.contains("plink_score_output/concatenated_outputs/${pop}.all_computed_PGS_scores.txt".toString())
+
+            def scores = path("$outputDir/plink_score_output/concatenated_outputs/${pop}.all_computed_PGS_scores.txt").readLines()
+            assert scores[0].split('\t') as List == ['#FID', 'IID', 'ALLELE_CT', 'NAMED_ALLELE_DOSAGE_SUM',
+                'AFR.bin_PHENO1.SCORE_AVG', 'AFR.bin_PHENO1.SCORE_SUM', 'EUR.quant_PHENO2.SCORE_AVG', 'EUR.quant_PHENO2.SCORE_SUM']
+            assert scores.size() == 777 + 1                                  // the 777-sample subset
+            assert scores.drop(1).every { it.split('\t')[2] == '200' }       // 100 variants x 2 alleles, no missing calls
+            // all 100 score variants matched to rsIDs (73 by ALT, 27 with the alleles swapped)
+            def vars = path("$outputDir/plink_score_output/concatenated_outputs/${pop}.all_computed_PGS_scores.variant_list.txt").readLines()
+            assert vars.size() == 100 + 1 && vars.drop(1).every { it.startsWith('rs') }
+            assert file("$outputDir/Plots").listFiles().findAll { it.name.endsWith('.png') }.size() == 4
+
+            assert snapshot(
+                path("$outputDir/apply_pgs_input/${pop}/AFR.bin_PHENO1.${pop}.Apply_PGS_Input.txt"),
+                path("$outputDir/apply_pgs_input/${pop}/EUR.quant_PHENO2.${pop}.Apply_PGS_Input.txt"),
+                path("$outputDir/combined_score_files/${pop}.combined_score_file_for_plink.txt"),
+                path("$outputDir/sample_lists/${pop}.fam_format_sample_list.txt"),
+                path("$outputDir/plink_score_output/concatenated_outputs/${pop}.all_computed_PGS_scores.txt"),
+                path("$outputDir/plink_score_output/concatenated_outputs/${pop}.all_computed_PGS_scores.variant_list.txt")
+            ).match()
+        }
+    }
+
+    test("core: 1000G GRCh38 fixture, whole-genome pgen scored per chromosome, IDs kept") {
+        tag "core"
+        config "./kg_panel.config"
+        when { params { outdir = "$outputDir" } }
+        then {
+            assert workflow.success
+            def pop = 'kg_panel'
+            def scores = path("$outputDir/plink_score_output/concatenated_outputs/${pop}.all_computed_PGS_scores.txt").readLines()
+            assert scores[0].split('\t') as List == ['#FID', 'IID', 'ALLELE_CT', 'NAMED_ALLELE_DOSAGE_SUM',
+                'AFR.LDL.SCORE_AVG', 'AFR.LDL.SCORE_SUM', 'EUR.LDL.SCORE_AVG', 'EUR.LDL.SCORE_SUM']
+            assert scores.size() == 400 + 1                                  // kg_panel.random_sample_list.txt
+            // 66 of the 67 score variants are in the fixture (chr19: 22, chr22: 44); chr22:1000:A:G is skipped
+            assert scores.drop(1).every { it.split('\t')[2] == '132' }
+            def vars = path("$outputDir/plink_score_output/concatenated_outputs/${pop}.all_computed_PGS_scores.variant_list.txt").readLines().drop(1)
+            assert vars.size() == 66
+            assert !vars.contains('chr22:1000:A:G')
+            assert vars.contains('chr19:44908684:T:C') && vars.contains('chr22:36265995:AATAATT:A')  // APOE rs429358, APOL1 G2 indel
+            assert file("$outputDir/Plots").listFiles().findAll { it.name.endsWith('.png') }.size() == 2
+
+            assert snapshot(
+                path("$outputDir/combined_score_files/${pop}.combined_score_file_for_plink.txt"),
+                path("$outputDir/sample_lists/${pop}.fam_format_sample_list.txt"),
+                path("$outputDir/plink_score_output/concatenated_outputs/${pop}.all_computed_PGS_scores.txt"),
+                path("$outputDir/plink_score_output/concatenated_outputs/${pop}.all_computed_PGS_scores.variant_list.txt")
+            ).match()
+        }
+    }
+}
