@@ -43,6 +43,7 @@ PRScsx,META,LDL,META.LDL.pmbb.PRScsx_output.txt
 
 - [Nextflow](https://www.nextflow.io/) >= 24.04.3
 - Docker or Singularity/Apptainer. The container image is `pennbiobank/plink2-score:<version>`; the version matches the pipeline release tag. It holds PLINK 2 and the Python packages the scripts use.
+- PLINK: v2.0.0-b.1.4 (bioconda `plink2=2.0.0b1.post4`, pinned in `docker/environment.yml`; image label `org.pmbb.plink.version`). CI and the LPC test runs use this version.
 
 ## Inputs
 
