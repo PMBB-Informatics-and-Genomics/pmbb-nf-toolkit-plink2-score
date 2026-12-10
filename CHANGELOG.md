@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-plink2-score/compare/v0.1.1...v1.0.0) (2026-12-10)
+
+
+### Miscellaneous Chores
+
+* release 1.0.0 ([#4](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-plink2-score/issues/4)) ([648e648](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-plink2-score/commit/648e64829c2f515c3246f5c6b65bb0e34cbbd986))
+
 ## [0.1.1](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-plink2-score-next/compare/v0.1.0...v0.1.1) (2026-12-10)
 
 
